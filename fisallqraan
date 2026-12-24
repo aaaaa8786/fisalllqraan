@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة فيصل للقرآن الكريم</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f5f7f2;
+  color: #173c2b;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  color: #e4c77a;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+nav {
+  background: #1b5039;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+}
+
+nav a:hover {
+  background: #d6b65e;
+  color: #123c2b;
+}
+
+main {
+  max-width: 900px;
+  margin: 35px auto;
+  padding: 15px;
+  text-align: center;
+}
+
+.welcome {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #00000010;
+}
+
+.welcome h2 {
+  color: #b18b36;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #17452f;
+  border: 1px solid #e4dfc9;
+  transition: 0.3s;
+}
+
+.card:hover {
+  background: #17452f;
+  color: white;
+  transform: translateY(-4px);
+}
+
+.card span {
+  font-size: 30px;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📖 منصة فيصل</h1>
+  <p>منصة القرآن الكريم والتلاوات</p>
+</header>
+
+<nav>
+  <a href="#home">الرئيسية</a>
+  <a href="#quran">المصحف</a>
+  <a href="#readers">القراء</a>
+  <a href="#listen">الاستماع</a>
+  <a href="#about">عن المنصة</a>
+</nav>
+
+<main id="home">
+
+  <section class="welcome">
+    <h2>أهلاً بك في منصة فيصل</h2>
+    <p>استمع إلى القرآن الكريم واقرأ آياته وتدبر معانيه.</p>
+    <h3>﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</h3>
+  </section>
+
+  <section class="menu">
+
+    <a class="card" href="#quran">
+      <span>📖</span>
+      <h3>المصحف الشريف</h3>
+      <p>قراءة القرآن الكريم</p>
+    </a>
+
+    <a class="card" href="#readers">
+      <span>🎙️</span>
+      <h3>القراء والشيوخ</h3>
+      <p>تعرف على القراء</p>
+    </a>
+
+    <a class="card" href="#listen">
+      <span>🎧</span>
+      <h3>الاستماع</h3>
+      <p>استمع إلى التلاوات</p>
+    </a>
+
+    <a class="card" href="#about">
+      <span>🌙</span>
+      <h3>عن المنصة</h3>
+      <p>رسالتنا وأهدافنا</p>
+    </a>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 منصة فيصل للقرآن الكريم</p>
+  <p>اللهم اجعل القرآن ربيع قلوبنا</p>
+</footer>
+
+</body>
+</html>
