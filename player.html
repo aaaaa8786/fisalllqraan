@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشغل القرآن | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+header h1 {
+  color: #e6c879;
+}
+
+.container {
+  max-width: 600px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.player {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  text-align: center;
+  border: 1px solid #e2d8b8;
+  box-shadow: 0 5px 15px #00000010;
+}
+
+select {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+button {
+  background: #17432f;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #c5a34d;
+  color: #123c2b;
+}
+
+audio {
+  width: 100%;
+  margin-top: 25px;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎧 منصة فيصل</h1>
+  <p>مشغل القرآن الكريم</p>
+</header>
+
+<div class="container">
+<div class="player">
+
+  <h2>استمع إلى القرآن الكريم</h2>
+
+  <p>اختر القارئ</p>
+
+  <select id="reader">
+    <option value="ar.alafasy">مشاري العفاسي</option>
+    <option value="ar.abdurrahmaansudais">عبدالرحمن السديس</option>
+    <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+    <option value="ar.abdulbasitmurattal">عبدالباسط عبدالصمد</option>
+    <option value="ar.husary">محمود خليل الحصري</option>
+  </select>
+
+  <p>اختر السورة</p>
+
+  <select id="surah"></select>
+
+  <h3 id="current">اختر سورة للبدء</h3>
+
+  <audio id="audio" controls preload="none"></audio>
+
+  <div>
+    <button onclick="previousSurah()">السورة السابقة</button>
+    <button onclick="playSurah()">▶ تشغيل</button>
+    <button onclick="nextSurah()">السورة التالية</button>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  © منصة فيصل للقرآن الكريم
+</footer>
+
+<script>
+
+const surahs = [
+"الفاتحة","البقرة","آل عمران","النساء","المائدة",
+"الأنعام","الأعراف","الأنفال","التوبة","يونس",
+"هود","يوسف","الرعد","إبراهيم","الحجر",
+"النحل","الإسراء","الكهف","مريم","طه",
+"الأنبياء","الحج","المؤمنون","النور","الفرقان",
+"الشعراء","النمل","القصص","العنكبوت","الروم",
+"لقمان","السجدة","الأحزاب","سبأ","فاطر",
+"يس","الصافات","ص","الزمر","غافر",
+"فصلت","الشورى","الزخرف","الدخان","الجاثية",
+"الأحقاف","محمد","الفتح","الحجرات","ق",
+"الذاريات","الطور","النجم","القمر","الرحمن",
+"الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+"الصف","الجمعة","المنافقون","التغابن","الطلاق",
+"التحريم","الملك","القلم","الحاقة","المعارج",
+"نوح","الجن","المزمل","المدثر","القيامة",
+"الإنسان","المرسلات","النبأ","النازعات","عبس",
+"التكوير","الانفطار","المطففين","الانشقاق","البروج",
+"الطارق","الأعلى","الغاشية","الفجر","البلد",
+"الشمس","الليل","الضحى","الشرح","التين",
+"العلق","القدر","البينة","الزلزلة","العاديات",
+"القارعة","التكاثر","العصر","الهمزة","الفيل",
+"قريش","الماعون","الكوثر","الكافرون","النصر",
+"المسد","الإخلاص","الفلق","الناس"
+];
+
+const surahSelect = document.getElementById("surah");
+const readerSelect = document.getElementById("reader");
+const audio = document.getElementById("audio");
+
+surahs.forEach((name, index) => {
+  const option = document.createElement("option");
+  option.value = index + 1;
+  option.textContent = (index + 1) + " - " + name;
+  surahSelect.appendChild(option);
+});
+
+function playSurah() {
+  const number = Number(surahSelect.value);
+  const reader = readerSelect.value;
+
+  const formatted = String(number).padStart(3, "0");
+
+  audio.src =
+    `https://cdn.islamic.network/quran/audio-surah/128/${reader}/${number}.mp3`;
+
+  document.getElementById("current").textContent =
+    "سورة " + surahs[number - 1];
+
+  audio.play().catch(() => {
+    alert("تعذر تشغيل التلاوة. تحقق من الإنترنت أو توفر التسجيل.");
+  });
+}
+
+function nextSurah() {
+  if (Number(surahSelect.value) < 114) {
+    surahSelect.value = Number(surahSelect.value) + 1;
+    playSurah();
+  }
+}
+
+function previousSurah() {
+  if (Number(surahSelect.value) > 1) {
+    surahSelect.value = Number(surahSelect.value) - 1;
+    playSurah();
+  }
+}
+
+surahSelect.addEventListener("change", playSurah);
+readerSelect.addEventListener("change", playSurah);
+
+audio.addEventListener("ended", () => {
+  if (Number(surahSelect.value) < 114) {
+    nextSurah();
+  }
+});
+
+</script>
+
+</body>
+</html>
