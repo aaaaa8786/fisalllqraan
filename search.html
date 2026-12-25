@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>البحث في القرآن | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+header h1 { color: #e6c879; }
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+
+.box {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  margin-top: 20px;
+  border: 1px solid #e2d8b8;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+button {
+  background: #17432f;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:hover { background: #c5a34d; }
+
+.result {
+  padding: 18px;
+  border-bottom: 1px solid #ddd;
+  line-height: 2;
+}
+
+.ayah {
+  font-size: 22px;
+  color: #17432f;
+}
+
+#reader {
+  font-size: 23px;
+  line-height: 2.5;
+  text-align: justify;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🔎 منصة فيصل</h1>
+  <p>ابحث في القرآن الكريم</p>
+</header>
+
+<div class="container">
+
+<div class="box">
+  <h2>البحث في القرآن الكريم</h2>
+
+  <input id="query"
+  placeholder="اكتب كلمة أو آية أو اسم سورة...">
+
+  <button onclick="searchQuran()">بحث</button>
+
+  <p id="status"></p>
+</div>
+
+<div class="box">
+  <h2>نتائج البحث</h2>
+  <div id="results">اكتب كلمة للبدء بالبحث.</div>
+</div>
+
+<div class="box" id="readerBox" hidden>
+  <h2 id="readerTitle"></h2>
+  <div id="reader"></div>
+  <button onclick="closeReader()">العودة للنتائج</button>
+</div>
+
+</div>
+
+<footer>
+  اللهم اجعل القرآن ربيع قلوبنا
+  <p>© منصة فيصل للقرآن الكريم</p>
+</footer>
+
+<script>
+
+let searchResults = [];
+
+function normalize(text) {
+  return text
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .trim();
+}
+
+async function searchQuran() {
+  const query = document.getElementById("query").value.trim();
+  const area = document.getElementById("results");
+
+  if (!query) {
+    area.textContent = "اكتب كلمة للبحث.";
+    return;
+  }
+
+  area.textContent = "جاري البحث...";
+
+  try {
+    const response = await fetch(
+      "https://api.alquran.cloud/v1/quran/quran-uthmani"
+    );
+
+    const data = await response.json();
+
+    if (data.code !== 200) throw new Error();
+
+    const q = normalize(query);
+
+    searchResults = [];
+
+    data.data.surahs.forEach(surah => {
+
+      surah.ayahs.forEach(ayah => {
+
+        if (normalize(ayah.text).includes(q)) {
+          searchResults.push({
+            surahNumber: surah.number,
+            surahName: surah.name,
+            ayahNumber: ayah.numberInSurah,
+            text: ayah.text
+          });
+        }
+
+      });
+
+    });
+
+    const matchingSurahs = data.data.surahs.filter(
+      s => normalize(s.name).includes(q)
+    );
+
+    area.innerHTML = "";
+
+    if (!searchResults.length && !matchingSurahs.length) {
+      area.textContent = "لم يتم العثور على نتائج.";
+      return;
+    }
+
+    matchingSurahs.forEach(surah => {
+      const div = document.createElement("div");
+      div.className = "result";
+
+      const title = document.createElement("h3");
+      title.textContent = surah.name;
+
+      const button = document.createElement("button");
+      button.textContent = "فتح السورة";
+      button.onclick = () => openSurah(surah.number);
+
+      div.append(title, button);
+      area.appendChild(div);
+    });
+
+    searchResults.forEach(result => {
+      const div = document.createElement("div");
+      div.className = "result";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        result.surahName + " - الآية " + result.ayahNumber;
+
+      const text = document.createElement("p");
+      text.className = "ayah";
+      text.textContent = result.text;
+
+      const button = document.createElement("button");
+      button.textContent = "فتح السورة";
+      button.onclick = () => openSurah(result.surahNumber);
+
+      div.append(title, text, button);
+      area.appendChild(div);
+    });
+
+    document.getElementById("status").textContent =
+      "عدد نتائج الآيات: " + searchResults.length;
+
+  } catch (error) {
+    area.textContent =
+      "تعذر البحث. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
+  }
+}
+
+async function openSurah(number) {
+  const box = document.getElementById("readerBox");
+  const reader = document.getElementById("reader");
+
+  box.hidden = false;
+  reader.textContent = "جاري تحميل السورة...";
+
+  try {
+    const response = await fetch(
+      `https://api.alquran.cloud/v1/surah/${number}`
+    );
+
+    const data = await response.json();
+
+    document.getElementById("readerTitle").textContent =
+      data.data.name;
+
+    reader.textContent = data.data.ayahs
+      .map(a => a.text + " ﴿" + a.numberInSurah + "﴾")
+      .join(" ");
+
+    box.scrollIntoView({behavior: "smooth"});
+
+  } catch {
+    reader.textContent = "تعذر تحميل السورة.";
+  }
+}
+
+function closeReader() {
+  document.getElementById("readerBox").hidden = true;
+}
+
+document.getElementById("query").addEventListener(
+  "keydown", event => {
+    if (event.key === "Enter") searchQuran();
+  }
+);
+
+</script>
+
+</body>
+</html>
