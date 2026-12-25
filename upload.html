@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رفع التلاوات | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+header {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+header h1 { color: #e6c879; }
+.container {
+  max-width: 600px;
+  margin: 35px auto;
+  padding: 20px;
+}
+.box {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  border: 1px solid #ddd5b7;
+}
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+button {
+  background: #17432f;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: #b99748; }
+.record {
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+}
+.status { color: #a47c23; }
+footer {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📖 منصة فيصل</h1>
+  <p>إضافة تلاوة قرآنية جديدة</p>
+</header>
+
+<div class="container">
+<div class="box">
+
+<h2>رفع تلاوة جديدة 🎙️</h2>
+
+<label>اسم الشيخ</label>
+<input id="name" placeholder="اكتب اسمك">
+
+<label>اختر السورة</label>
+<select id="surah">
+<option>الفاتحة</option>
+<option>البقرة</option>
+<option>آل عمران</option>
+<option>النساء</option>
+<option>المائدة</option>
+<option>الأنعام</option>
+<option>الأعراف</option>
+<option>الأنفال</option>
+<option>التوبة</option>
+<option>يونس</option>
+<option>هود</option>
+<option>يوسف</option>
+<option>الرعد</option>
+<option>إبراهيم</option>
+<option>الحجر</option>
+<option>النحل</option>
+<option>الإسراء</option>
+<option>الكهف</option>
+<option>مريم</option>
+<option>طه</option>
+<option>الأنبياء</option>
+<option>الحج</option>
+<option>المؤمنون</option>
+<option>النور</option>
+<option>الفرقان</option>
+<option>الشعراء</option>
+<option>النمل</option>
+<option>القصص</option>
+<option>العنكبوت</option>
+<option>الروم</option>
+<option>لقمان</option>
+<option>السجدة</option>
+<option>الأحزاب</option>
+<option>سبأ</option>
+<option>فاطر</option>
+<option>يس</option>
+<option>الصافات</option>
+<option>ص</option>
+<option>الزمر</option>
+<option>غافر</option>
+<option>فصلت</option>
+<option>الشورى</option>
+<option>الزخرف</option>
+<option>الدخان</option>
+<option>الجاثية</option>
+<option>الأحقاف</option>
+<option>محمد</option>
+<option>الفتح</option>
+<option>الحجرات</option>
+<option>ق</option>
+<option>الذاريات</option>
+<option>الطور</option>
+<option>النجم</option>
+<option>القمر</option>
+<option>الرحمن</option>
+<option>الواقعة</option>
+<option>الحديد</option>
+<option>المجادلة</option>
+<option>الحشر</option>
+<option>الممتحنة</option>
+<option>الصف</option>
+<option>الجمعة</option>
+<option>المنافقون</option>
+<option>التغابن</option>
+<option>الطلاق</option>
+<option>التحريم</option>
+<option>الملك</option>
+<option>القلم</option>
+<option>الحاقة</option>
+<option>المعارج</option>
+<option>نوح</option>
+<option>الجن</option>
+<option>المزمل</option>
+<option>المدثر</option>
+<option>القيامة</option>
+<option>الإنسان</option>
+<option>المرسلات</option>
+<option>النبأ</option>
+<option>النازعات</option>
+<option>عبس</option>
+<option>التكوير</option>
+<option>الانفطار</option>
+<option>المطففين</option>
+<option>الانشقاق</option>
+<option>البروج</option>
+<option>الطارق</option>
+<option>الأعلى</option>
+<option>الغاشية</option>
+<option>الفجر</option>
+<option>البلد</option>
+<option>الشمس</option>
+<option>الليل</option>
+<option>الضحى</option>
+<option>الشرح</option>
+<option>التين</option>
+<option>العلق</option>
+<option>القدر</option>
+<option>البينة</option>
+<option>الزلزلة</option>
+<option>العاديات</option>
+<option>القارعة</option>
+<option>التكاثر</option>
+<option>العصر</option>
+<option>الهمزة</option>
+<option>الفيل</option>
+<option>قريش</option>
+<option>الماعون</option>
+<option>الكوثر</option>
+<option>الكافرون</option>
+<option>النصر</option>
+<option>المسد</option>
+<option>الإخلاص</option>
+<option>الفلق</option>
+<option>الناس</option>
+</select>
+
+<label>اختر التسجيل الصوتي MP3</label>
+<input id="audio" type="file" accept=".mp3,audio/mpeg">
+
+<button onclick="send()">إرسال للمراجعة</button>
+
+<p id="message"></p>
+
+</div>
+
+<div class="box" style="margin-top:20px">
+<h2>تسجيلاتي المرسلة</h2>
+<div id="records"></div>
+</div>
+</div>
+
+<footer>
+© منصة فيصل للقرآن الكريم
+</footer>
+
+<script>
+function getRecords() {
+  return JSON.parse(
+    localStorage.getItem("faisal_uploads") || "[]"
+  );
+}
+
+function send() {
+  const name = document.getElementById("name").value.trim();
+  const surah = document.getElementById("surah").value;
+  const file = document.getElementById("audio").files[0];
+
+  if (!name || !file) {
+    alert("أدخل اسمك واختر التسجيل");
+    return;
+  }
+
+  if (file.type !== "audio/mpeg") {
+    alert("اختر ملف MP3 صحيحاً");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("حجم الملف يجب ألا يتجاوز 5 ميجابايت");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const records = getRecords();
+
+    records.push({
+      id: Date.now(),
+      name: name,
+      surah: surah,
+      audio: reader.result,
+      status: "بانتظار المراجعة"
+    });
+
+    try {
+      localStorage.setItem(
+        "faisal_uploads",
+        JSON.stringify(records)
+      );
+    } catch {
+      alert("مساحة التخزين غير كافية لهذا التسجيل.");
+      return;
+    }
+
+    document.getElementById("message").textContent =
+      "تم إرسال التلاوة للمراجعة بنجاح.";
+
+    document.getElementById("audio").value = "";
+
+    showRecords();
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function showRecords() {
+  const area = document.getElementById("records");
+  area.innerHTML = "";
+
+  getRecords().forEach(record => {
+    const div = document.createElement("div");
+    div.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent = record.name + " - سورة " + record.surah;
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = record.status;
+
+    div.append(title, status);
+    area.appendChild(div);
+  });
+}
+
+showRecords();
+</script>
+
+</body>
+</html>
