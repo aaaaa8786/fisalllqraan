@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التلاوات المنشورة | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+header {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+header h1 { color: #e6c879; }
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+
+.box {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  margin-bottom: 18px;
+  border: 1px solid #ddd5b7;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+audio {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.empty {
+  text-align: center;
+  padding: 30px;
+  color: #777;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📖 منصة فيصل</h1>
+  <p>التلاوات القرآنية المنشورة</p>
+</header>
+
+<div class="container">
+
+<h2>🎙️ استمع إلى تلاوات الشيوخ</h2>
+
+<input id="search"
+placeholder="ابحث باسم الشيخ أو السورة..."
+oninput="showRecords()">
+
+<div id="records" style="margin-top:20px"></div>
+
+</div>
+
+<footer>
+  اللهم اجعل القرآن ربيع قلوبنا
+  <p>© منصة فيصل للقرآن الكريم</p>
+</footer>
+
+<script>
+
+function showRecords() {
+  const records = JSON.parse(
+    localStorage.getItem("faisal_uploads") || "[]"
+  );
+
+  const search = document.getElementById("search")
+    .value.trim();
+
+  const area = document.getElementById("records");
+  area.innerHTML = "";
+
+  const published = records.filter(record =>
+    record.status === "مقبولة" &&
+    (record.name.includes(search) ||
+     record.surah.includes(search))
+  );
+
+  if (published.length === 0) {
+    area.innerHTML =
+      '<div class="box empty">لا توجد تلاوات منشورة حالياً.</div>';
+    return;
+  }
+
+  published.forEach(record => {
+    const box = document.createElement("div");
+    box.className = "box";
+
+    const title = document.createElement("h3");
+    title.textContent = "سورة " + record.surah;
+
+    const name = document.createElement("p");
+    name.textContent = "القارئ: " + record.name;
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.src = record.audio;
+
+    box.append(title, name, audio);
+    area.appendChild(box);
+  });
+}
+
+showRecords();
+
+</script>
+
+</body>
+</html>
