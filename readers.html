@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القراء | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+header h1 {
+  color: #e6c879;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.readers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  text-align: center;
+  border: 1px solid #e2d8b8;
+}
+
+.avatar {
+  font-size: 45px;
+}
+
+.card h3 {
+  color: #17432f;
+}
+
+.card button {
+  background: #17432f;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: #c5a34d;
+  color: #123c2b;
+}
+
+#profile {
+  display: none;
+  background: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.back {
+  background: #17432f;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎙️ منصة فيصل</h1>
+  <p>أصوات ندية بتلاوات القرآن الكريم</p>
+</header>
+
+<div class="container">
+
+<h2>قراء القرآن الكريم</h2>
+<p>اختر القارئ الذي تحب الاستماع إليه</p>
+
+<input
+  id="search"
+  placeholder="ابحث عن اسم القارئ..."
+  oninput="searchReaders()"
+>
+
+<div class="readers" id="readers"></div>
+
+<div id="profile">
+  <div class="avatar">🎙️</div>
+  <h2 id="readerName"></h2>
+  <p>صفحة القارئ في منصة فيصل</p>
+  <p id="readerDescription"></p>
+  <button class="back" onclick="goBack()">العودة للقراء</button>
+</div>
+
+</div>
+
+<footer>
+  <p>© منصة فيصل للقرآن الكريم</p>
+</footer>
+
+<script>
+
+const readers = [
+  {
+    name: "مشاري العفاسي",
+    description: "قارئ ومنشد إسلامي كويتي."
+  },
+  {
+    name: "عبدالرحمن السديس",
+    description: "إمام وخطيب المسجد الحرام."
+  },
+  {
+    name: "ماهر المعيقلي",
+    description: "قارئ وإمام المسجد الحرام."
+  },
+  {
+    name: "عبدالباسط عبدالصمد",
+    description: "من أشهر قراء القرآن الكريم."
+  },
+  {
+    name: "ياسر الدوسري",
+    description: "قارئ وإمام المسجد الحرام."
+  },
+  {
+    name: "سعد الغامدي",
+    description: "قارئ للقرآن الكريم."
+  },
+  {
+    name: "محمد صديق المنشاوي",
+    description: "من أعلام التلاوة المصرية."
+  },
+  {
+    name: "هزاع البلوشي",
+    description: "قارئ للقرآن الكريم."
+  }
+];
+
+function showReaders(list) {
+  const area = document.getElementById("readers");
+  area.innerHTML = "";
+
+  list.forEach(reader => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const icon = document.createElement("div");
+    icon.className = "avatar";
+    icon.textContent = "🎙️";
+
+    const title = document.createElement("h3");
+    title.textContent = reader.name;
+
+    const button = document.createElement("button");
+    button.textContent = "عرض القارئ";
+    button.onclick = () => openProfile(reader);
+
+    card.append(icon, title, button);
+    area.appendChild(card);
+  });
+}
+
+function searchReaders() {
+  const value = document.getElementById("search").value;
+  const filtered = readers.filter(reader =>
+    reader.name.includes(value)
+  );
+  showReaders(filtered);
+}
+
+function openProfile(reader) {
+  document.getElementById("readers").style.display = "none";
+  document.getElementById("search").style.display = "none";
+  document.getElementById("profile").style.display = "block";
+
+  document.getElementById("readerName").textContent =
+    reader.name;
+
+  document.getElementById("readerDescription").textContent =
+    reader.description;
+
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  document.getElementById("profile").style.display = "none";
+  document.getElementById("readers").style.display = "grid";
+  document.getElementById("search").style.display = "block";
+}
+
+showReaders();
+
+</script>
+
+</body>
+</html>
