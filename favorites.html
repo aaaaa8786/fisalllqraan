@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المفضلة | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+header h1 { color: #e6c879; }
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  padding: 20px;
+}
+
+.box {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  border: 1px solid #e2d8b8;
+}
+
+select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+button {
+  background: #17432f;
+  color: white;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.remove {
+  background: #a52b2b;
+}
+
+.item {
+  padding: 15px;
+  border-bottom: 1px solid #ddd;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>❤️ منصة فيصل</h1>
+  <p>السور المفضلة وآخر قراءة</p>
+</header>
+
+<div class="container">
+
+<div class="box">
+  <h2>📖 أضف سورة للمفضلة</h2>
+
+  <select id="surah"></select>
+
+  <button onclick="addFavorite()">
+    ❤️ إضافة للمفضلة
+  </button>
+</div>
+
+<div class="box">
+  <h2>❤️ السور المفضلة</h2>
+  <div id="favorites"></div>
+</div>
+
+<div class="box">
+  <h2>🕘 آخر قراءة</h2>
+  <p id="lastRead">لم تحفظ أي قراءة بعد.</p>
+  <button onclick="openLastRead()">متابعة القراءة</button>
+</div>
+
+</div>
+
+<footer>
+  © منصة فيصل للقرآن الكريم
+</footer>
+
+<script>
+
+const surahs = [
+"الفاتحة","البقرة","آل عمران","النساء","المائدة",
+"الأنعام","الأعراف","الأنفال","التوبة","يونس",
+"هود","يوسف","الرعد","إبراهيم","الحجر","النحل",
+"الإسراء","الكهف","مريم","طه","الأنبياء","الحج",
+"المؤمنون","النور","الفرقان","الشعراء","النمل",
+"القصص","العنكبوت","الروم","لقمان","السجدة",
+"الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر",
+"غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية",
+"الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات",
+"الطور","النجم","القمر","الرحمن","الواقعة","الحديد",
+"المجادلة","الحشر","الممتحنة","الصف","الجمعة",
+"المنافقون","التغابن","الطلاق","التحريم","الملك",
+"القلم","الحاقة","المعارج","نوح","الجن","المزمل",
+"المدثر","القيامة","الإنسان","المرسلات","النبأ",
+"النازعات","عبس","التكوير","الانفطار","المطففين",
+"الانشقاق","البروج","الطارق","الأعلى","الغاشية",
+"الفجر","البلد","الشمس","الليل","الضحى","الشرح",
+"التين","العلق","القدر","البينة","الزلزلة",
+"العاديات","القارعة","التكاثر","العصر","الهمزة",
+"الفيل","قريش","الماعون","الكوثر","الكافرون",
+"النصر","المسد","الإخلاص","الفلق","الناس"
+];
+
+const select = document.getElementById("surah");
+
+surahs.forEach((name, index) => {
+  const option = document.createElement("option");
+  option.value = index + 1;
+  option.textContent = (index + 1) + " - " + name;
+  select.appendChild(option);
+});
+
+function getFavorites() {
+  return JSON.parse(
+    localStorage.getItem("faisal_favorites") || "[]"
+  );
+}
+
+function addFavorite() {
+  const number = Number(select.value);
+  const favorites = getFavorites();
+
+  if (favorites.includes(number)) {
+    alert("السورة موجودة في المفضلة.");
+    return;
+  }
+
+  favorites.push(number);
+
+  localStorage.setItem(
+    "faisal_favorites",
+    JSON.stringify(favorites)
+  );
+
+  showFavorites();
+}
+
+function showFavorites() {
+  const area = document.getElementById("favorites");
+  area.innerHTML = "";
+
+  const favorites = getFavorites();
+
+  if (favorites.length === 0) {
+    area.textContent = "لم تضف أي سورة للمفضلة بعد.";
+    return;
+  }
+
+  favorites.forEach(number => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const title = document.createElement("h3");
+    title.textContent = "❤️ " + surahs[number - 1];
+
+    const open = document.createElement("button");
+    open.textContent = "قراءة السورة";
+    open.onclick = () => {
+      saveLastRead(number);
+      window.location.href = "quran.html";
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "حذف";
+    remove.className = "remove";
+
+    remove.onclick = () => {
+      const updated = getFavorites().filter(
+        item => item !== number
+      );
+
+      localStorage.setItem(
+        "faisal_favorites",
+        JSON.stringify(updated)
+      );
+
+      showFavorites();
+    };
+
+    div.append(title, open, remove);
+    area.appendChild(div);
+  });
+}
+
+function saveLastRead(number) {
+  localStorage.setItem(
+    "faisal_last_read",
+    JSON.stringify({
+      surah: number,
+      ayah: 1
+    })
+  );
+
+  showLastRead();
+}
+
+function showLastRead() {
+  const saved = JSON.parse(
+    localStorage.getItem("faisal_last_read") || "null"
+  );
+
+  document.getElementById("lastRead").textContent =
+    saved
+      ? "سورة " + surahs[saved.surah - 1] +
+        " - الآية " + saved.ayah
+      : "لم تحفظ أي قراءة بعد.";
+}
+
+function openLastRead() {
+  const saved = JSON.parse(
+    localStorage.getItem("faisal_last_read") || "null"
+  );
+
+  if (!saved) {
+    alert("لا توجد قراءة محفوظة.");
+    return;
+  }
+
+  window.location.href = "quran.html";
+}
+
+showFavorites();
+showLastRead();
+
+</script>
+
+</body>
+</html>
