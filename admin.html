@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f3f6f1;
+  color: #173e2d;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+header h1 { color: #e6c879; }
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
+}
+
+.box {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd7bd;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 15px;
+}
+
+.stat {
+  background: #17432f;
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat h2 {
+  color: #e6c879;
+}
+
+.record {
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+button {
+  border: 0;
+  padding: 11px 17px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px;
+  color: white;
+}
+
+.accept { background: #247747; }
+.reject { background: #a52b2b; }
+
+input {
+  width: 100%;
+  padding: 13px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.hidden { display: none; }
+
+footer {
+  background: #123c2b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>👑 إدارة منصة فيصل</h1>
+  <p>لوحة تحكم المدير</p>
+</header>
+
+<div class="container">
+
+<div class="box" id="login">
+  <h2>دخول المدير</h2>
+  <input id="password" type="password"
+  placeholder="كلمة مرور المدير">
+  <button class="accept" onclick="login()">دخول</button>
+  <p id="error"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+  <div class="stats">
+    <div class="stat">
+      <h2 id="total">0</h2>
+      <p>إجمالي التلاوات</p>
+    </div>
+
+    <div class="stat">
+      <h2 id="approved">0</h2>
+      <p>التلاوات المقبولة</p>
+    </div>
+
+    <div class="stat">
+      <h2 id="pending">0</h2>
+      <p>بانتظار المراجعة</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>🎙️ مراجعة التلاوات</h2>
+    <div id="records"></div>
+  </div>
+
+  <div class="box">
+    <h2>إضافة قارئ للمنصة</h2>
+
+    <input id="readerName"
+    placeholder="اسم القارئ">
+
+    <input id="readerDescription"
+    placeholder="نبذة عن القارئ">
+
+    <button class="accept" onclick="addReader()">
+      إضافة القارئ
+    </button>
+
+    <div id="readers"></div>
+  </div>
+
+  <button class="reject" onclick="logout()">
+    تسجيل الخروج
+  </button>
+
+</div>
+</div>
+
+<footer>
+  © منصة فيصل للقرآن الكريم
+</footer>
+
+<script>
+
+// نسخة تجريبية فقط.
+// لا تستخدم كلمة المرور هذه في موقع منشور.
+
+const ADMIN_PASSWORD = "Faisal2026";
+
+function login() {
+  const password =
+    document.getElementById("password").value;
+
+  if (password === ADMIN_PASSWORD) {
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    showAll();
+  } else {
+    document.getElementById("error").textContent =
+      "كلمة المرور غير صحيحة";
+  }
+}
+
+function logout() {
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("password").value = "";
+}
+
+function getRecords() {
+  return JSON.parse(
+    localStorage.getItem("faisal_records") || "[]"
+  );
+}
+
+function saveRecords(records) {
+  localStorage.setItem(
+    "faisal_records",
+    JSON.stringify(records)
+  );
+}
+
+function showAll() {
+  const records = getRecords();
+
+  document.getElementById("total").textContent =
+    records.length;
+
+  document.getElementById("approved").textContent =
+    records.filter(r => r.status === "approved").length;
+
+  document.getElementById("pending").textContent =
+    records.filter(r => !r.status || r.status === "pending").length;
+
+  const area = document.getElementById("records");
+  area.innerHTML = "";
+
+  records.forEach(record => {
+    const div = document.createElement("div");
+    div.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent =
+      "سورة " + record.surah + " - " + record.owner;
+
+    const status = document.createElement("p");
+    status.textContent =
+      record.status === "approved"
+        ? "مقبولة"
+        : record.status === "rejected"
+        ? "مرفوضة"
+        : "بانتظار المراجعة";
+
+    div.append(title, status);
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.src = record.audio;
+    audio.style.width = "100%";
+    div.appendChild(audio);
+
+    const accept = document.createElement("button");
+    accept.className = "accept";
+    accept.textContent = "قبول";
+    accept.onclick = () => updateStatus(record.id, "approved");
+
+    const reject = document.createElement("button");
+    reject.className = "reject";
+    reject.textContent = "رفض";
+    reject.onclick = () => updateStatus(record.id, "rejected");
+
+    div.append(accept, reject);
+    area.appendChild(div);
+  });
+}
+
+function updateStatus(id, status) {
+  const records = getRecords();
+
+  const updated = records.map(record => {
+    if (record.id === id) {
+      return {...record, status: status};
+    }
+    return record;
+  });
+
+  saveRecords(updated);
+  showAll();
+}
+
+function addReader() {
+  const name =
+    document.getElementById("readerName").value.trim();
+
+  const description =
+    document.getElementById("readerDescription").value.trim();
+
+  if (!name) {
+    alert("اكتب اسم القارئ");
+    return;
+  }
+
+  const readers = JSON.parse(
+    localStorage.getItem("faisal_readers") || "[]"
+  );
+
+  readers.push({name, description});
+
+  localStorage.setItem(
+    "faisal_readers",
+    JSON.stringify(readers)
+  );
+
+  document.getElementById("readerName").value = "";
+  document.getElementById("readerDescription").value = "";
+
+  showReaders();
+}
+
+function showReaders() {
+  const readers = JSON.parse(
+    localStorage.getItem("faisal_readers") || "[]"
+  );
+
+  const area = document.getElementById("readers");
+  area.innerHTML = "";
+
+  readers.forEach((reader, index) => {
+    const p = document.createElement("p");
+    p.textContent = reader.name + " - " + reader.description;
+
+    const btn = document.createElement("button");
+    btn.className = "reject";
+    btn.textContent = "حذف";
+
+    btn.onclick = () => {
+      if (!confirm("هل تريد حذف القارئ؟")) return;
+
+      readers.splice(index, 1);
+
+      localStorage.setItem(
+        "faisal_readers",
+        JSON.stringify(readers)
+      );
+
+      showReaders();
+    };
+
+    p.appendChild(btn);
+    area.appendChild(p);
+  });
+}
+
+</script>
+
+</body>
+</html>
