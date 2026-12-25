@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الشيوخ | منصة فيصل</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+
+header {
+  background: #123c2b;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+header h1 { color: #e6c879; }
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  padding: 20px;
+}
+
+.box {
+  background: white;
+  padding: 25px;
+  margin-top: 20px;
+  border-radius: 15px;
+  border: 1px solid #e2d8b8;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+button {
+  background: #17432f;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:hover { background: #bd9a43; }
+
+.record {
+  border-bottom: 1px solid #ddd;
+  padding: 15px 0;
+}
+
+.delete {
+  background: #a52b2b;
+}
+
+.hidden { display: none; }
+
+audio {
+  width: 100%;
+  margin-top: 10px;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎙️ منصة فيصل</h1>
+  <p>لوحة تحكم القراء والشيوخ</p>
+</header>
+
+<div class="container">
+
+<div class="box" id="login">
+  <h2>دخول الشيخ</h2>
+  <p>أدخل اسمك للبدء في تجربة لوحة التحكم</p>
+
+  <input id="name" placeholder="اسم الشيخ">
+
+  <button onclick="login()">دخول</button>
+</div>
+
+<div class="hidden" id="dashboard">
+
+  <div class="box">
+    <h2>مرحباً بك يا <span id="welcome"></span> 🌙</h2>
+    <p>أهلاً بك في لوحة التحكم الخاصة بك.</p>
+    <button onclick="logout()">تسجيل الخروج</button>
+  </div>
+
+  <div class="box">
+    <h2>رفع تلاوة جديدة</h2>
+
+    <input id="surahName" placeholder="اسم السورة">
+
+    <textarea id="description"
+      placeholder="وصف التلاوة (اختياري)"></textarea>
+
+    <input type="file" id="audioFile" accept="audio/mpeg,audio/mp3">
+
+    <button onclick="upload()">إضافة التلاوة</button>
+
+    <p id="message"></p>
+  </div>
+
+  <div class="box">
+    <h2>تلاواتي</h2>
+    <div id="records"></div>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  © منصة فيصل للقرآن الكريم
+</footer>
+
+<script>
+
+let currentUser = "";
+
+function login() {
+  const name = document.getElementById("name").value.trim();
+
+  if (!name) {
+    alert("اكتب اسمك أولاً");
+    return;
+  }
+
+  currentUser = name;
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("welcome").textContent = name;
+
+  showRecords();
+}
+
+function logout() {
+  currentUser = "";
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+
+function getRecords() {
+  return JSON.parse(
+    localStorage.getItem("faisal_records") || "[]"
+  );
+}
+
+function upload() {
+  const surah = document.getElementById("surahName").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const file = document.getElementById("audioFile").files[0];
+
+  if (!surah || !file) {
+    alert("أدخل اسم السورة واختر ملفاً صوتياً");
+    return;
+  }
+
+  if (file.type !== "audio/mpeg") {
+    alert("يرجى اختيار ملف MP3");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("حجم الملف يجب ألا يتجاوز 5 ميجابايت في هذه النسخة");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const records = getRecords();
+
+    records.push({
+      id: Date.now(),
+      owner: currentUser,
+      surah: surah,
+      description: description,
+      audio: reader.result
+    });
+
+    localStorage.setItem(
+      "faisal_records",
+      JSON.stringify(records)
+    );
+
+    document.getElementById("message").textContent =
+      "تمت إضافة التلاوة في هذه النسخة التجريبية.";
+
+    document.getElementById("surahName").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("audioFile").value = "";
+
+    showRecords();
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function showRecords() {
+  const area = document.getElementById("records");
+  area.innerHTML = "";
+
+  const records = getRecords().filter(
+    item => item.owner === currentUser
+  );
+
+  if (records.length === 0) {
+    area.textContent = "لا توجد تلاوات مضافة حتى الآن.";
+    return;
+  }
+
+  records.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent = "سورة " + item.surah;
+
+    const desc = document.createElement("p");
+    desc.textContent = item.description;
+
+    const player = document.createElement("audio");
+    player.controls = true;
+    player.src = item.audio;
+
+    const remove = document.createElement("button");
+    remove.className = "delete";
+    remove.textContent = "حذف التلاوة";
+
+    remove.onclick = () => {
+      if (!confirm("هل تريد حذف هذه التلاوة؟")) return;
+
+      const updated = getRecords().filter(
+        record => record.id !== item.id
+      );
+
+      localStorage.setItem(
+        "faisal_records",
+        JSON.stringify(updated)
+      );
+
+      showRecords();
+    };
+
+    div.append(title, desc, player, remove);
+    area.appendChild(div);
+  });
+}
+
+</script>
+</body>
+</html>
