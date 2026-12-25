@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول | منصة فيصل</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Tahoma, Arial;
+  background: #f4f7f2;
+  color: #17432f;
+}
+
+header {
+  background: #123c2b;
+  text-align: center;
+  padding: 30px;
+  color: white;
+}
+
+header h1 { color: #e6c879; }
+
+.container {
+  max-width: 480px;
+  margin: 35px auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #0001;
+}
+
+select, input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: #17432f;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+button:hover { background: #bd9a43; }
+
+.switch {
+  background: #e8e2ce;
+  color: #17432f;
+}
+
+#message {
+  text-align: center;
+  line-height: 1.8;
+}
+
+footer {
+  background: #123c2b;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📖 منصة فيصل</h1>
+  <p>أهلاً بك في عالم القرآن الكريم</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2 id="title">تسجيل الدخول</h2>
+
+<label>نوع الحساب</label>
+<select id="role">
+  <option value="visitor">زائر</option>
+  <option value="reader">شيخ / قارئ</option>
+  <option value="admin">مدير المنصة</option>
+</select>
+
+<div id="registerFields" hidden>
+  <input id="name" placeholder="الاسم الكامل">
+</div>
+
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+
+<button id="mainButton" onclick="login()">
+  تسجيل الدخول
+</button>
+
+<button class="switch" onclick="toggleMode()">
+  إنشاء حساب جديد
+</button>
+
+<p id="message"></p>
+
+</div>
+</div>
+
+<footer>
+  © منصة فيصل للقرآن الكريم
+</footer>
+
+<script>
+
+// نموذج تجريبي محلي فقط.
+// لا يستخدم لحماية حسابات حقيقية.
+
+let registerMode = false;
+
+function toggleMode() {
+  registerMode = !registerMode;
+
+  document.getElementById("title").textContent =
+    registerMode ? "إنشاء حساب جديد" : "تسجيل الدخول";
+
+  document.getElementById("registerFields").hidden =
+    !registerMode;
+
+  document.getElementById("mainButton").textContent =
+    registerMode ? "إنشاء الحساب" : "تسجيل الدخول";
+
+  document.getElementById("message").textContent = "";
+}
+
+function getUsers() {
+  return JSON.parse(
+    localStorage.getItem("faisal_users") || "[]"
+  );
+}
+
+function login() {
+  const role = document.getElementById("role").value;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const name = document.getElementById("name").value.trim();
+
+  const message = document.getElementById("message");
+
+  if (!email || !password) {
+    message.textContent = "أدخل البريد وكلمة المرور.";
+    return;
+  }
+
+  if (registerMode) {
+    if (!name || role === "admin") {
+      message.textContent =
+        "أدخل اسمك واختر حساب زائر أو قارئ.";
+      return;
+    }
+
+    if (password.length < 8) {
+      message.textContent =
+        "كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
+      return;
+    }
+
+    const users = getUsers();
+
+    if (users.some(u => u.email === email)) {
+      message.textContent =
+        "هذا البريد مسجل مسبقاً.";
+      return;
+    }
+
+    users.push({
+      name,
+      email,
+      password,
+      role
+    });
+
+    localStorage.setItem(
+      "faisal_users",
+      JSON.stringify(users)
+    );
+
+    message.textContent =
+      "تم إنشاء الحساب التجريبي. يمكنك تسجيل الدخول.";
+
+    toggleMode();
+    return;
+  }
+
+  // المدير التجريبي لا يملك صلاحيات آمنة هنا.
+  if (role === "admin") {
+    message.textContent =
+      "دخول المدير يحتاج نظام تحقق آمن من الخادم.";
+    return;
+  }
+
+  const user = getUsers().find(u =>
+    u.email === email &&
+    u.password === password &&
+    u.role === role
+  );
+
+  if (!user) {
+    message.textContent =
+      "بيانات الدخول غير صحيحة.";
+    return;
+  }
+
+  sessionStorage.setItem(
+    "faisal_session",
+    JSON.stringify({
+      name: user.name,
+      email: user.email,
+      role: user.role
+    })
+  );
+
+  if (role === "reader") {
+    window.location.href = "dashboard.html";
+  } else {
+    window.location.href = "index.html";
+  }
+}
+
+</script>
+
+</body>
+</html>
